@@ -1,24 +1,21 @@
-select 
-  cast(orders.order_id as string) as order_id,
+SELECT
+  CAST(orders.order_id AS VARCHAR) AS order_id,
   orders.order_date,
-  cast(orders.partner_id as string) as partner_id,
+  CAST(orders.partner_id AS VARCHAR) AS partner_id,
   partners.partner_name,
   partners.partner_commission,
   orders.currency,
   orders.basket_total,
   orders.profit,
   orders.referrer,
-  cast(orders.user_id as string) as user_id,
+  CAST(orders.user_id AS VARCHAR) AS user_id,
   users.email,
-  users.created_date as user_created_date,
+  users.created_date AS user_created_date,
   users.browser,
-  json_extract_scalar(shipping_address, '$.city') as shipping_city,
-  json_extract_scalar(shipping_address, '$.country') as shipping_country
-
-from {{ ref('orders') }} as orders
-
-  left join {{ ref('users') }} as users 
-    on cast(orders.user_id as string) = cast(users.user_id as string)
-
-  left join {{ ref('partners') }} as partners
-    on cast(orders.partner_id as string) = cast(partners.partner_id as string)
+  JSON_EXTRACT_PATH_TEXT(shipping_address, 'city') AS shipping_city,
+  JSON_EXTRACT_PATH_TEXT(shipping_address, 'country') AS shipping_country
+FROM {{ ref('orders') }} AS orders
+LEFT JOIN {{ ref('users') }} AS users
+  ON CAST(orders.user_id AS VARCHAR) = CAST(users.user_id AS VARCHAR)
+LEFT JOIN {{ ref('partners') }} AS partners
+  ON CAST(orders.partner_id AS VARCHAR) = CAST(partners.partner_id AS VARCHAR)

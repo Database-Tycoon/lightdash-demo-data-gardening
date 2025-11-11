@@ -4,31 +4,27 @@
   )
 }}
 
-select 
-  cast(requests.request_id as string) as request_id,
-  cast(requests.order_id as string) as order_id,
+SELECT
+  CAST(requests.request_id AS VARCHAR) AS request_id,
+  CAST(requests.order_id AS VARCHAR) AS order_id,
   requests.request_date,
   requests.reason,
   requests.feedback_rating,
-  orders.order_date, 
+  orders.order_date,
   orders.basket_total,
   orders.profit,
   orders.referrer,
-  cast(orders.partner_id as string) as partner_id,
+  CAST(orders.partner_id AS VARCHAR) AS partner_id,
   partners.partner_name,
   partners.partner_commission,
-  cast(orders.user_id as string) as user_id,
+  CAST(orders.user_id AS VARCHAR) AS user_id,
   users.email,
   users.created_date,
   users.browser
-
-from {{ ref('support_requests') }} as requests
-
-  left join {{ ref('orders') }} as orders
-    on requests.order_id = orders.order_id
-
-  left join {{ ref('partners') }} as partners 
-    on orders.partner_id = partners.partner_id
-
-  left join {{ ref('users') }} as users
-    on orders.user_id = users.user_id
+FROM {{ ref('support_requests') }} AS requests
+LEFT JOIN {{ ref('orders') }} AS orders
+  ON requests.order_id = orders.order_id
+LEFT JOIN {{ ref('partners') }} AS partners
+  ON orders.partner_id = partners.partner_id
+LEFT JOIN {{ ref('users') }} AS users
+  ON orders.user_id = users.user_id
